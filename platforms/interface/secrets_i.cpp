@@ -1,0 +1,16 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 Wab3 Contributors
+
+#include <platforms/interface/secrets_i.hpp>
+
+#include <stdexcept>
+
+ISecretGenerator::~ISecretGenerator() = default;
+
+void ISecretGenerator::genSecret256(std::span<uint8_t> bytes)
+{
+    if(bytes.size() != 32)
+        throw std::length_error("Expected 16 bytes, but buffer of different size");
+
+    genSecret256(std::span<uint8_t, 32>{bytes.data(), 32});
+}
