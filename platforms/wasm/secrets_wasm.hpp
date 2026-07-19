@@ -1,0 +1,15 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 Wab3 Contributors
+
+#pragma once
+
+#include <platforms/interface/secrets_i.hpp>
+
+// Generates cryptographically secure random bytes in the WebAssembly runtime.
+class WasmSecretGenerator : public ISecretGenerator
+{
+public:
+    ~WasmSecretGenerator() override;
+
+    void genSecret256(std::span<uint8_t, 32> bytes) override;
+};

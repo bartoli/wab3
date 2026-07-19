@@ -14,11 +14,13 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 option(BUILD_TESTS "Build unit tests" ON)
 #Enable macro WAB_RUNTIME_CHECKS that compiles extra checks which throw on invalid usage
 option(WAB3_ENABLE_VALIDATION "Enable additional runtime validation" OFF)
+option(WAB3_WASM_NATIVE_EXCEPTIONS
+    "Use native WebAssembly exceptions instead of Emscripten JavaScript exceptions" OFF)
 
 #Choose platform sources
 if(EMSCRIPTEN)
     message(STATUS "Building for WebAssembly (Emscripten)")
-    set(WAB_PLATFORM emscripten)
+    set(WAB_PLATFORM wasm)
 elseif(ANDROID)
     message(STATUS "Building for Android")
     set(WAB_PLATFORM ndk)
@@ -28,7 +30,7 @@ elseif(WIN32)
     find_library(bcrypt_LIBRARY_PATH bcrypt)
 elseif(UNIX)
     message(STATUS "Building for Linux/Unix")
-    set(WAB_PLATFORM Linux)
+    set(WAB_PLATFORM linux)
 else()
     message(FATAL_ERROR "Unsupported platform")
 endif()
@@ -45,6 +47,17 @@ list(PREPEND CMAKE_PREFIX_PATH "${CMAKE_CURRENT_SOURCE_DIR}/3rdparty")
 #The project's lib
 add_library(wab3)
 target_include_directories(wab3 PRIVATE .)
+if(EMSCRIPTEN)
+    if(WAB3_WASM_NATIVE_EXCEPTIONS)
+        set(WAB3_WASM_EXCEPTION_FLAG "-fwasm-exceptions")
+    else()
+        set(WAB3_WASM_EXCEPTION_FLAG "-fexceptions")
+    endif()
+
+    # Propagate the selected exception ABI to code that links against wab3.
+    target_compile_options(wab3 PUBLIC "${WAB3_WASM_EXCEPTION_FLAG}")
+    target_link_options(wab3 INTERFACE "${WAB3_WASM_EXCEPTION_FLAG}")
+endif()
 file( GLOB_RECURSE
   PLAT_COMMON_SOURCES
   ./platforms/interface/*.cpp
@@ -79,10 +92,23 @@ if(BUILD_TESTS STREQUAL "ON")
     )
     target_sources(platform_tests PRIVATE ${PLAT_TEST_SOURCES})
     target_include_directories(platform_tests PRIVATE .)
-    target_link_libraries(platform_tests PRIVATE wab3 GTest::gtest ${bcrypt_LIBRARY_PATH})
+    target_link_libraries(platform_tests PRIVATE wab3 GTest::gtest)
+    if(WIN32)
+        target_link_libraries(platform_tests PRIVATE ${bcrypt_LIBRARY_PATH})
+    endif()
 
-
-    add_test(NAME platform_tests
-            COMMAND platform_tests)
+    if(EMSCRIPTEN)
+        find_program(NODE_EXECUTABLE NAMES node nodejs REQUIRED)
+        set_target_properties(platform_tests PROPERTIES SUFFIX ".html")
+        target_link_options(platform_tests PRIVATE
+            "-sENVIRONMENT=web,node"
+            "-sEXIT_RUNTIME=1"
+        )
+        add_test(NAME platform_tests
+                COMMAND "${NODE_EXECUTABLE}" "$<TARGET_FILE_DIR:platform_tests>/$<TARGET_FILE_BASE_NAME:platform_tests>.js")
+    else()
+        add_test(NAME platform_tests
+                COMMAND platform_tests)
+    endif()
 endif()
 

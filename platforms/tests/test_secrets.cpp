@@ -7,7 +7,11 @@
 
 #include <gtest/gtest.h>
 
-#ifdef WIN32
+#if defined(__EMSCRIPTEN__)
+#include <platforms/wasm/secrets_wasm.hpp>
+WasmSecretGenerator instance;
+
+#elif defined(WIN32)
 #include <platforms/windows/secrets_win.hpp>
 W32SecretGenerator instance;
 
@@ -15,8 +19,10 @@ W32SecretGenerator instance;
 #include <platforms/linux/secrets_lin.hpp>
 LinSecretGenerator instance;
 
-#elif defined(__EMSCRIPTEN__)
 #elif defined(__ANDROID__)
+#error "Android secret generation is not implemented"
+#else
+#error "Unsupported platform"
 #endif
 ISecretGenerator* inst(&instance);
 
