@@ -14,5 +14,6 @@ class LinSecretGenerator : public ISecretGenerator
 public:
     ~LinSecretGenerator() override;
 
+    using ISecretGenerator::genSecret256; //Keep other base overloads
     void genSecret256(std::span<uint8_t, 32> bytes) override;
 };

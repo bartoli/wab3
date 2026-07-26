@@ -52,4 +52,9 @@ TEST(PlatformTests, genSecret256) {
     inst->genSecret256(std::span<uint8_t, 32>{buf34.begin()+1, 32});
     EXPECT_EQ(buf34[0], 0);
     EXPECT_EQ(buf34[33], 0);
+
+    //test the overload in the base method is still accessible through ref to derived class
+    std::array<uint8_t, 32> out_buf3 = in_buf;
+    instance.genSecret256(std::span<uint8_t>{out_buf3});
+    EXPECT_NE(in_buf, out_buf3);
 }
