@@ -1,0 +1,10 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 Wab3 Contributors
+
+//secp256k1 primitives required by the project
+
+#include <bigint256.hpp>
+
+
+constexpr biguint256 Gx = "0x79BE667EF9DCBBAC55A06295CE870B07029BFCDB2DCE28D959F2815B16F81798"_ux256;
+constexpr biguint256 Gy = "0x483ADA7726A3C4655DA4FBFC0E1108A8FD17B448A68554199C47D08FFB10D4B8"_ux256;

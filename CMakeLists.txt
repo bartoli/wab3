@@ -46,6 +46,7 @@ list(PREPEND CMAKE_PREFIX_PATH "${CMAKE_CURRENT_SOURCE_DIR}/3rdparty")
 #The project's lib
 add_library(wab3)
 target_include_directories(wab3 PUBLIC .)
+target_include_directories(wab3 PUBLIC ./core)
 target_compile_features(wab3 PUBLIC cxx_std_20) # Propagate C++20 requirement to users
 if(WIN32)
     target_link_libraries(wab3 PRIVATE bcrypt)
@@ -65,6 +66,7 @@ file( GLOB_RECURSE
   PLAT_COMMON_SOURCES
   ./platforms/interface/*.cpp
 )
+target_sources(wab3 PRIVATE ./core/bigint256.cpp)
 target_sources(wab3 PRIVATE ${PLAT_COMMON_SOURCES})
 file( GLOB_RECURSE
   PLAT_SOURCES

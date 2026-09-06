@@ -8,7 +8,7 @@
 
 LinSecretGenerator::~LinSecretGenerator() = default;
 
-void LinSecretGenerator::genSecret256(std::span<uint8_t, 32> bytes)
+void LinSecretGenerator::genSecret256(std::span<W3::uint8_t, 32> bytes)
 {
     size_t offset = 0;
 

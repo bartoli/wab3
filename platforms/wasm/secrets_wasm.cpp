@@ -8,7 +8,7 @@
 
 WasmSecretGenerator::~WasmSecretGenerator() = default;
 
-void WasmSecretGenerator::genSecret256(std::span<uint8_t, 32> bytes)
+void WasmSecretGenerator::genSecret256(std::span<W3::uint8_t, 32> bytes)
 {
     if (getentropy(bytes.data(), bytes.size()) != 0)
         throw std::runtime_error("Could not generate secure random bytes");

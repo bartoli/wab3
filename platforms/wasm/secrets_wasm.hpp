@@ -12,5 +12,5 @@ public:
     ~WasmSecretGenerator() override;
 
     using ISecretGenerator::genSecret256; //Keep other base overloads
-    void genSecret256(std::span<uint8_t, 32> bytes) override;
+    void genSecret256(std::span<W3::uint8_t, 32> bytes) override;
 };
