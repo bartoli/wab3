@@ -66,7 +66,11 @@ file( GLOB_RECURSE
   PLAT_COMMON_SOURCES
   ./platforms/interface/*.cpp
 )
-target_sources(wab3 PRIVATE ./core/bigint256.cpp)
+file( GLOB_RECURSE
+  CORE_SOURCES
+  ./core/*.cpp
+)
+target_sources(wab3 PRIVATE ${CORE_SOURCES})
 target_sources(wab3 PRIVATE ${PLAT_COMMON_SOURCES})
 file( GLOB_RECURSE
   PLAT_SOURCES
@@ -90,26 +94,26 @@ if(BUILD_TESTS STREQUAL "ON")
     endif()
 
     #The test executable
-    add_executable(platform_tests)
+    add_executable(test_wab3)
     file( GLOB_RECURSE
     PLAT_TEST_SOURCES
-    ./platforms/tests/*.cpp
+    ./tests/*.cpp
     )
-    target_sources(platform_tests PRIVATE ${PLAT_TEST_SOURCES})
-    target_link_libraries(platform_tests PRIVATE wab3 GTest::gtest)
+    target_sources(test_wab3 PRIVATE ${PLAT_TEST_SOURCES})
+    target_link_libraries(test_wab3 PRIVATE wab3 GTest::gtest)
 
     if(EMSCRIPTEN)
         find_program(NODE_EXECUTABLE NAMES node nodejs REQUIRED)
-        set_target_properties(platform_tests PROPERTIES SUFFIX ".html")
-        target_link_options(platform_tests PRIVATE
+        set_target_properties(test_wab3 PROPERTIES SUFFIX ".html")
+        target_link_options(test_wab3 PRIVATE
             "-sENVIRONMENT=web,node"
             "-sEXIT_RUNTIME=1"
         )
-        add_test(NAME platform_tests
-                COMMAND "${NODE_EXECUTABLE}" "$<TARGET_FILE_DIR:platform_tests>/$<TARGET_FILE_BASE_NAME:platform_tests>.js")
+        add_test(NAME test_wab3
+                COMMAND "${NODE_EXECUTABLE}" "$<TARGET_FILE_DIR:test_wab3>/$<TARGET_FILE_BASE_NAME:test_wab3>.js")
     else()
-        add_test(NAME platform_tests
-                COMMAND platform_tests)
+        add_test(NAME test_wab3
+                COMMAND test_wab3)
     endif()
 endif()
 
