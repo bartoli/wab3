@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 Wab3 Contributors
+
 #pragma once
 
 //In-project macros for detecting target build platform in an homogeneous way

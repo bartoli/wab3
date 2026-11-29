@@ -18,7 +18,7 @@ TEST(Secrets, genSecret256)
     //test it actually fills the buffer
     //check the version with valid length at compile time
     W3::secrets::genSecret256(std::span<W3::uint8_t>{out_buf});
-    EXPECT_NE(ZEROES, out_buf)
+    EXPECT_NE(ZEROES, out_buf);
     //check the version with length checked at runtime
     out_buf = ZEROES;
     W3::secrets::genSecret256(std::span<W3::uint8_t, 32>{out_buf});

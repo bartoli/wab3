@@ -12,12 +12,18 @@ constexpr biguint256 constexpr_copy{constexpr_value};
 constexpr biguint256 constexpr_literal = "340282366920938463463374607431768211456"_u256;
 constexpr biguint256 constexpr_hex_literal = "0x100000000000000000000000000000000"_ux256;
 constexpr biguint256 constexpr_parts{4, 3, 2, 1};
+constexpr biguint256 SMALLER_VALUE{0, 0, 0, 1};
+constexpr biguint256 LARGER_VALUE{0, 0, 1, 0};
 
 static_assert(constexpr_value.d == std::array<W3::uint64_t, 4>{42, 0, 0, 0});
 static_assert(constexpr_copy.d == constexpr_value.d);
 static_assert(constexpr_literal.d == std::array<W3::uint64_t, 4>{0, 0, 1, 0});
 static_assert(constexpr_hex_literal.d == std::array<W3::uint64_t, 4>{0, 0, 1, 0});
 static_assert(constexpr_parts.d == std::array<W3::uint64_t, 4>{1, 2, 3, 4});
+static_assert(SMALLER_VALUE < LARGER_VALUE);
+static_assert(SMALLER_VALUE <= SMALLER_VALUE);
+static_assert(LARGER_VALUE > SMALLER_VALUE);
+static_assert(LARGER_VALUE >= LARGER_VALUE);
 
 TEST(Biguint256, Addition)
 {

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 Wab3 Contributors
 
+#pragma once
 
 // Basic types to operate on 256-bit integers
 
@@ -23,6 +24,13 @@ struct biguint256
                          W3::uint64_t lower_middle, W3::uint64_t low) noexcept
         : d{low, lower_middle, upper_middle, high} {}
 
+    [[nodiscard]] constexpr bool isZero() const noexcept;
+
+    [[nodiscard]] constexpr bool operator<(const biguint256& other) const noexcept;
+    [[nodiscard]] constexpr bool operator<=(const biguint256& other) const noexcept;
+    [[nodiscard]] constexpr bool operator>(const biguint256& other) const noexcept;
+    [[nodiscard]] constexpr bool operator>=(const biguint256& other) const noexcept;
+
     [[nodiscard]] constexpr biguint256 operator+(const biguint256& other) const noexcept;
     [[nodiscard]] constexpr biguint256 operator+(W3::uint64_t other) const noexcept;
     [[nodiscard]] constexpr biguint256 operator*(const biguint256& other) const noexcept;
@@ -31,6 +39,32 @@ struct biguint256
 
 //todo : move what's next in implementation headers,
 // but only when when we will add platform specific optimized implementations
+
+constexpr bool biguint256::operator<(const biguint256& other) const noexcept
+{
+    for (std::size_t i = d.size(); i-- > 0;)
+    {
+        if (d[i] != other.d[i])
+            return d[i] < other.d[i];
+    }
+
+    return false;
+}
+
+constexpr bool biguint256::operator<=(const biguint256& other) const noexcept
+{
+    return !(*this > other);
+}
+
+constexpr bool biguint256::operator>(const biguint256& other) const noexcept
+{
+    return other < *this;
+}
+
+constexpr bool biguint256::operator>=(const biguint256& other) const noexcept
+{
+    return !(*this < other);
+}
 
 /*
  Addition of another value
@@ -169,4 +203,12 @@ constexpr biguint256 operator""_ux256(const char* digits, std::size_t size)
     }
 
     return result;
+}
+
+/*
+* Tells if the data contains all zeroes
+*/
+constexpr bool biguint256::isZero() const noexcept
+{
+    return (d[0] | d[1] | d[2] | d[3]) == 0;
 }
