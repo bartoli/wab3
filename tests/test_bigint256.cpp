@@ -24,6 +24,15 @@ static_assert(SMALLER_VALUE < LARGER_VALUE);
 static_assert(SMALLER_VALUE <= SMALLER_VALUE);
 static_assert(LARGER_VALUE > SMALLER_VALUE);
 static_assert(LARGER_VALUE >= LARGER_VALUE);
+static_assert((LARGER_VALUE - SMALLER_VALUE).d == std::array<W3::uint64_t, 4>{
+    std::numeric_limits<W3::uint64_t>::max(), 0, 0, 0
+});
+static_assert((biguint256{} - W3::uint64_t{1}).d == std::array<W3::uint64_t, 4>{
+    std::numeric_limits<W3::uint64_t>::max(),
+    std::numeric_limits<W3::uint64_t>::max(),
+    std::numeric_limits<W3::uint64_t>::max(),
+    std::numeric_limits<W3::uint64_t>::max()
+});
 
 TEST(Biguint256, Addition)
 {

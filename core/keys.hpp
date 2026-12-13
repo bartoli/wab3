@@ -9,23 +9,61 @@
 #include <bigint256.hpp>
 #include <secp256k1.hpp>
 
+#include <array>
+
 //class for representing a secret
 //length is 256-bit
-//copy is disabled until a need arises?
+
+class EcPoint;
 
 class SecKey
 {
 public:
 	static void generate(biguint256&);
 	static SecKey generate();
+	[[nodiscard]] constexpr static SecKey from(const biguint256& data);
 	static constexpr bool Invalid(const biguint256& data);
+	[[nodiscard]] EcPoint getPubKey() const;
+	[[nodiscard]] bool VerifyPubKey(const EcPoint&) const;
 private:
-	SecKey() = delete; //forbid default constructon. Use generate() to avoid creating invalid seckeys
-	SecKey(const biguint256&);
+	//forbid default constructon. Use generate() to avoid creating invalid seckeys
+	SecKey() = delete;
+	//internal construction only, after validating a 256 bit numeric value
+	constexpr SecKey(const biguint256&);
+	//copy is disabled until a need arises?
+	SecKey(const SecKey&) = delete;
+	SecKey(const SecKey&&) = delete;
+	SecKey& operator=(const SecKey&) = delete;
+
 	biguint256 _d;
 };
 
-constexpr bool SecKey::Invalid(const biguint256& data)
+//A (x,y) point on the secp256k1 elliptic curve
+//Setting a point to be infinity means setting x and y to 0
+//but any point with even x==0 is considered the infinity point
+class CompressedPubKey;
+
+class EcPoint
 {
-	return (data.isZero() || data >= W3::secp256k1::CURVE_ORDER);
-}
+public:
+	biguint256 x, y; //x,y coords of the point on the ec curve
+	[[nodiscard]] constexpr bool isInf() const noexcept;
+	[[nodiscard]] CompressedPubKey compress() const;
+};
+
+constexpr EcPoint G(W3::secp256k1::G_X, W3::secp256k1::G_Y);
+constexpr EcPoint INF(0, 0);
+
+class CompressedPubKey
+{
+public:
+	std::array<W3::uint8_t, 33> d; //value, represented in SEC1 format
+
+	[[nodiscard]] constexpr bool isCompressed() const noexcept;
+	[[nodiscard]] constexpr bool isOdd() const noexcept;
+	[[nodiscard]] constexpr bool isInf() const noexcept;	
+	[[nodiscard]] constexpr EcPoint uncompress() const;
+};
+
+//all the constexpr implementation details
+#include "keys_constexpr.hpp"
