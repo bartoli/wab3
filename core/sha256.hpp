@@ -18,6 +18,7 @@
 
 #include <array>
 #include <span>
+#include <stdint.h>
 
 //The result of hashing an empty string
 constexpr std::array<uint8_t, 32> SHA256_EMPTY_DIGEST{

@@ -9,6 +9,7 @@
 #include <Windows.h>
 #include <bcrypt.h> // Bcrypt.lib
 #elif defined(W3_PLAT_LIN) || defined(W3_PLAT_WASM)
+#include <stddef.h> // wasm header for getentropy uses size_t without delcaring it
 #include <sys/random.h>
 #endif
 namespace W3
