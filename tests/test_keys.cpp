@@ -14,8 +14,7 @@
 
 constexpr int KEY_GENERATION_COUNT = 100;
 constexpr biguint256 ZERO{};
-constexpr std::array<W3::uint8_t, 33> GENERATOR_COMPRESSED{
-    0x02,
+constexpr std::array<W3::uint8_t, 32> GENERATOR_X{
     0x79, 0xBE, 0x66, 0x7E, 0xF9, 0xDC, 0xBB, 0xAC,
     0x55, 0xA0, 0x62, 0x95, 0xCE, 0x87, 0x0B, 0x07,
     0x02, 0x9B, 0xFC, 0xDB, 0x2D, 0xCE, 0x28, 0xD9,
@@ -93,7 +92,9 @@ TEST(EcPoint, CompressesAndUncompressesGenerator)
 {
     const CompressedPubKey compressed = G.compress();
 
-    EXPECT_EQ(compressed.d, GENERATOR_COMPRESSED);
+    EXPECT_EQ(compressed.x, GENERATOR_X);
+    EXPECT_FALSE(compressed.isOdd());
+    EXPECT_FALSE(compressed.isInf());
     const EcPoint uncompressed = compressed.uncompress();
     EXPECT_EQ(uncompressed.x.d, W3::secp256k1::G_X.d);
     EXPECT_EQ(uncompressed.y.d, W3::secp256k1::G_Y.d);
@@ -111,19 +112,27 @@ TEST(SecKey, GetPubKeyProducesValidSecp256k1Point)
     EXPECT_EQ(decoded.y.d, public_key.y.d);
 }
 
+TEST(CompressedPubKey, InfinityUsesNoCoordinateOrParity)
+{
+    const CompressedPubKey infinity{};
+
+    EXPECT_TRUE(infinity.isInf());
+    EXPECT_THROW((void)infinity.isOdd(), std::invalid_argument);
+    EXPECT_TRUE(infinity.uncompress().isInf());
+}
+
 TEST(CompressedPubKey, GistVectorsRoundTrip)
 {
     for (const GistKeyVector& vector : GIST_COMPRESSED_PUBLIC_KEYS)
     {
         const EcPoint expected{vector.public_key_x, vector.public_key_y};
         const CompressedPubKey compressed = expected.compress();
-        EXPECT_TRUE(compressed.isCompressed());
 
         const EcPoint uncompressed = compressed.uncompress();
         const CompressedPubKey recompressed = uncompressed.compress();
 
-        EXPECT_TRUE(recompressed.isCompressed());
-        EXPECT_EQ(recompressed.d, compressed.d);
+        EXPECT_EQ(recompressed.x, compressed.x);
+        EXPECT_EQ(recompressed.isOdd(), compressed.isOdd());
         EXPECT_EQ(uncompressed.x.d, expected.x.d);
         EXPECT_EQ(uncompressed.y.d, expected.y.d);
 

@@ -138,10 +138,11 @@ CompressedPubKey EcPoint::compress() const
     if (isInf())
         return compressed;
 
-    compressed.d[0] = y.d[0] & 1U ? 0x03 : 0x02;
+    compressed.infinity = false;
+    compressed.odd = y.d[0] & 1U;
     for (std::size_t i = 0; i < 32; ++i)
     {
-        compressed.d[i + 1] = static_cast<W3::uint8_t>(
+        compressed.x[i] = static_cast<W3::uint8_t>(
             x.d[(31 - i) / 8] >> ((7 - (i % 8)) * 8));
     }
 

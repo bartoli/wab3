@@ -54,13 +54,36 @@ public:
 constexpr EcPoint G(W3::secp256k1::G_X, W3::secp256k1::G_Y);
 constexpr EcPoint INF(0, 0);
 
+
+/*
+ * Takes advantage of the fact that a finite X coordinate has two possible Y coordinates:
+ * Y and p - Y.
+ * Store X plus the parity of Y to distinguish them.
+ */
 class CompressedPubKey
 {
 public:
-	std::array<W3::uint8_t, 33> d; //value, represented in SEC1 format
+	//x coord value.
+	//we don't use uint256 here because alignment of 8 bytes would make the type 40 bytes,
+	//and the main goal of storing compressed keys will be to store less bytes
+	std::array<W3::uint8_t, 32> x{};
 
-	[[nodiscard]] constexpr bool isCompressed() const noexcept;
-	[[nodiscard]] constexpr bool isOdd() const noexcept;
+	//is the LSB of Y odd or even?
+	//note : odd/even does not mean 'Y is positive or negative'.
+	// It's really about oddness of that bit, and only that.
+	// Y values will be either Y, or p-Y, and since p is odd,
+	// we know that Y and p-Y can't be odd at the same time
+	bool odd = false;
+
+	//are we representing the infinity point?
+	//x and odd fields have no meaning when infinity is true
+	bool infinity = true;
+
+	/*
+	Return Y oddness.
+	Should not be called on infinity, throws std::invalid_argument
+	*/
+	[[nodiscard]] constexpr bool isOdd() const;
 	[[nodiscard]] constexpr bool isInf() const noexcept;	
 	[[nodiscard]] constexpr EcPoint uncompress() const;
 };
