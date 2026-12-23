@@ -22,9 +22,9 @@ public:
 	static void generate(biguint256&);
 	static SecKey generate();
 	[[nodiscard]] constexpr static SecKey from(const biguint256& data);
-	static constexpr bool Invalid(const biguint256& data);
-	[[nodiscard]] EcPoint getPubKey() const;
-	[[nodiscard]] bool VerifyPubKey(const EcPoint&) const;
+	[[nodiscard]] static constexpr bool Invalid(const biguint256& data);
+	[[nodiscard]] constexpr EcPoint getPubKey() const;
+	[[nodiscard]] bool VerifyPubKey(const EcPoint&) const; //TODO
 private:
 	//forbid default constructon. Use generate() to avoid creating invalid seckeys
 	SecKey() = delete;
@@ -48,7 +48,7 @@ class EcPoint
 public:
 	biguint256 x, y; //x,y coords of the point on the ec curve
 	[[nodiscard]] constexpr bool isInf() const noexcept;
-	[[nodiscard]] CompressedPubKey compress() const;
+	[[nodiscard]] constexpr CompressedPubKey compress() const;
 };
 
 constexpr EcPoint G(W3::secp256k1::G_X, W3::secp256k1::G_Y);
