@@ -60,6 +60,9 @@ template<const biguint256& MOD>
 template<const biguint256& MOD>
 [[nodiscard]] constexpr biguint256 mulMod(const biguint256& lhs,
     const biguint256& rhs) noexcept;
+//version for when one operand is a small constant, just compile consecutive addMod calls
+template<const biguint256& MOD, unsigned int FACTOR>
+[[nodiscard]] constexpr biguint256 mulMod(const biguint256& in) noexcept;
 
 // Compute base^exponent modulo P using square-and-multiply.  Scanning
 // exponent from its most-significant bit means the result is squared for

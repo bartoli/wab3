@@ -5,14 +5,6 @@
 
 #include <stdexcept>
 
-//TODO[perf] : add overload of the operators using those that can accept uint64_t to speed up arithmetics
-constexpr biguint256 ONE{ 1 };
-constexpr biguint256 TWO{ 2 };
-constexpr biguint256 THREE{ 3 };
-constexpr biguint256 FOUR{ 4 };
-constexpr biguint256 EIGHT{ 8 };
-constexpr biguint256 SEVEN{ 7 };
-
 namespace detail
 {
     struct JacobianPoint
@@ -38,15 +30,15 @@ namespace detail
             return {};
 
         const biguint256 y_squared = mulMod<CURVE_PRIME>(point.y, point.y);
-        const biguint256 s = mulMod<CURVE_PRIME>(
-            FOUR, mulMod<CURVE_PRIME>(point.x, y_squared));
-        const biguint256 m = mulMod<CURVE_PRIME>(
-            THREE, mulMod<CURVE_PRIME>(point.x, point.x));
+        const biguint256 s = mulMod<CURVE_PRIME,4>(mulMod<CURVE_PRIME>(point.x, y_squared));
+        const biguint256 m = mulMod<CURVE_PRIME,3>(
+            mulMod<CURVE_PRIME>(point.x, point.x));
         const biguint256 x = subMod<CURVE_PRIME>(mulMod<CURVE_PRIME>(m, m), addMod<CURVE_PRIME>(s, s));
         const biguint256 y = subMod<CURVE_PRIME>(
             mulMod<CURVE_PRIME>(m, subMod<CURVE_PRIME>(s, x)),
-            mulMod<CURVE_PRIME>(EIGHT, mulMod<CURVE_PRIME>(y_squared, y_squared)));
-        const biguint256 z = mulMod<CURVE_PRIME>(TWO, mulMod<CURVE_PRIME>(point.y, point.z));
+            mulMod<CURVE_PRIME, 8>(mulMod<CURVE_PRIME>(y_squared, y_squared)));
+        auto yz = mulMod<CURVE_PRIME>(point.y, point.z);
+        const biguint256 z = addMod<CURVE_PRIME>(yz, yz);
 
         return { x, y, z };
     }
@@ -58,7 +50,7 @@ namespace detail
     {
         using W3::secp256k1::CURVE_PRIME;
         if (point.isInf())
-            return { affine.x, affine.y, ONE };
+            return { affine.x, affine.y, 1 };
 
         const biguint256 z_squared = mulMod<CURVE_PRIME>(point.z, point.z);
         const biguint256 u = mulMod<CURVE_PRIME>(affine.x, z_squared);
@@ -90,7 +82,7 @@ namespace detail
         if (point.isInf())
             return INF;
 
-        const biguint256 exponent = CURVE_PRIME - TWO;
+        const biguint256 exponent = CURVE_PRIME - 2;
         const biguint256 z_inverse = powMod<CURVE_PRIME>(point.z, exponent);
         const biguint256 z_inverse_squared = mulMod<CURVE_PRIME>(z_inverse, z_inverse);
 
@@ -192,12 +184,12 @@ constexpr EcPoint CompressedPubKey::uncompress() const
     // secp256k1 uses y^2 = x^3 + 7 (mod P).  The compressed form supplies x,
     // so first calculate the right-hand side whose square root is y.
     const biguint256 rhs = addMod<W3::secp256k1::CURVE_PRIME>(
-        mulMod<W3::secp256k1::CURVE_PRIME>(mulMod<W3::secp256k1::CURVE_PRIME>(x, x), x), SEVEN);
+        mulMod<W3::secp256k1::CURVE_PRIME>(mulMod<W3::secp256k1::CURVE_PRIME>(x, x), x), 7);
 
     // P is 3 modulo 4, so a square root modulo P is rhs^((P + 1) / 4).
     // biguint256 has no right-shift operator yet; copy every bit of P + 1
     // down by two positions to divide it by four.
-    const biguint256 square_root_exponent = W3::secp256k1::CURVE_PRIME + ONE;
+    const biguint256 square_root_exponent = W3::secp256k1::CURVE_PRIME + 1;
     biguint256 exponent{};
     for (std::size_t bit = 2; bit < 256; ++bit)
     {

@@ -266,19 +266,49 @@ template<const biguint256& MOD>
 [[nodiscard]] constexpr biguint256 mulMod(const biguint256& lhs,
     const biguint256& rhs) noexcept
 {
-    //TODO [perf]: 
-    // -do a variant taking 1 operand as a constant template value, 
-    // and depending on value, use N additions directly instead of 256+ here
-    // or a variant doing lesss iteration if not all 256 bits are used
-    // or a variant using a 512 bit uint
-    // - when MOD is secp256k1's PRIME value, use secp256k1-prime reduction?
     biguint256 result{};
 
-    for (std::size_t bit = 256; bit-- > 0;)
+    std::size_t limb = rhs.d.size();
+    while (limb > 0 && rhs.d[limb - 1] == 0)
+        --limb;
+
+    if (limb == 0)
+        return result;
+
+    uint64_t bits = rhs.d[limb - 1];
+    std::size_t bit = 64;
+    while ((bits >> (bit - 1)) == 0)
+        --bit;
+
+    for (std::size_t current_limb = limb; current_limb-- > 0;)
     {
-        result = addMod<MOD>(result, result);
-        if ((rhs.d[bit / 64] >> (bit % 64)) & 1U)
-            result = addMod<MOD>(result, lhs);
+        const std::size_t bit_count = current_limb == limb - 1 ? bit : 64;
+        for (std::size_t current_bit = bit_count; current_bit-- > 0;)
+        {
+            result = addMod<MOD>(result, result);
+            if ((rhs.d[current_limb] >> current_bit) & 1U)
+                result = addMod<MOD>(result, lhs);
+        }
+    }
+
+    return result;
+}
+
+template<const biguint256& MOD, unsigned int FACTOR>
+[[nodiscard]] constexpr biguint256 mulMod(const biguint256& in) noexcept
+{
+    biguint256 result{};
+    biguint256 addend = in;
+    unsigned int factor = FACTOR;
+
+    while (factor != 0)
+    {
+        if (factor & 1U)
+            result = addMod<MOD>(result, addend);
+
+        factor >>= 1;
+        if (factor != 0)
+            addend = addMod<MOD>(addend, addend);
     }
 
     return result;
