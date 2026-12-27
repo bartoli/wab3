@@ -38,15 +38,11 @@ endif()
 # Make git submodules found first if present
 list(PREPEND CMAKE_PREFIX_PATH "${CMAKE_CURRENT_SOURCE_DIR}/3rdparty")
 
-#External dependancies
-#find_package(Boost CONFIG REQUIRED COMPONENTS multiprecision) # For long integers operations
-#find_package(secp256k1 REQUIRED) #for secp256k1 ops
-#find_package(openssl REQUIRED) #For secret generation
-
 #The project's lib
 add_library(wab3)
-target_include_directories(wab3 PUBLIC .)
-target_include_directories(wab3 PUBLIC ./core)
+target_include_directories(wab3 PUBLIC
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+    $<INSTALL_INTERFACE:include>)
 target_compile_features(wab3 PUBLIC cxx_std_20) # Propagate C++20 requirement to users
 if(WIN32)
     target_link_libraries(wab3 PRIVATE bcrypt)
@@ -62,22 +58,12 @@ if(EMSCRIPTEN)
     target_compile_options(wab3 PUBLIC "${WAB3_WASM_EXCEPTION_FLAG}")
     target_link_options(wab3 INTERFACE "${WAB3_WASM_EXCEPTION_FLAG}")
 endif()
-file( GLOB_RECURSE
-  PLAT_COMMON_SOURCES
-  ./platforms/interface/*.cpp
-)
+
 file( GLOB_RECURSE
   CORE_SOURCES
-  ./core/*.cpp
+  ./src/*.cpp
 )
 target_sources(wab3 PRIVATE ${CORE_SOURCES})
-target_sources(wab3 PRIVATE ${PLAT_COMMON_SOURCES})
-file( GLOB_RECURSE
-  PLAT_SOURCES
-  ./platforms/${WAB_PLATFORM}/*.cpp
-)
-target_sources(wab3 PRIVATE ${PLAT_SOURCES})
-
 
 if(BUILD_TESTS STREQUAL "ON")
     include(CTest)
@@ -90,6 +76,7 @@ if(BUILD_TESTS STREQUAL "ON")
             GIT_REPOSITORY https://github.com/google/googletest.git
             GIT_TAG v1.17.0
         )
+        set(INSTALL_GTEST OFF CACHE BOOL "Install GoogleTest" FORCE)
         FetchContent_MakeAvailable(googletest)
     endif()
 
@@ -117,3 +104,27 @@ if(BUILD_TESTS STREQUAL "ON")
     endif()
 endif()
 
+include(GNUInstallDirs)
+install(TARGETS wab3
+    EXPORT wab3Targets
+    ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
+    LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
+    RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
+)
+install(FILES
+    include/bigint256.hpp
+    include/bigint256_constexpr.hpp
+    include/keys.hpp
+    include/keys_constexpr.hpp
+    include/secp256k1.hpp
+    include/secrets.hpp
+    include/sha256.hpp
+    include/sha256_constexpr.hpp
+    include/w3stdint.h
+    DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/core
+)
+install(EXPORT wab3Targets
+    FILE wab3Targets.cmake
+    NAMESPACE wab3::
+    DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/wab3
+)

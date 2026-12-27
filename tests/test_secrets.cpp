@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 Wab3 Contributors
 
-#include <core/secrets.hpp>
+#include <secrets.hpp>
 
 #include <array>
 #include <vector> 
@@ -9,7 +9,7 @@
 #include <gtest/gtest.h>
 
 
-TEST(Secrets, genSecret256)
+TEST(Secrets, genSecret256)   
 {
     constexpr std::array<W3::uint8_t, 32> ZEROES{}; //all zeroes data
     

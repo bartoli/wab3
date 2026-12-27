@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 Wab3 Contributors
 
-#include <core/bigint256.hpp>
+#include <bigint256.hpp>
 
 #include <limits>
 

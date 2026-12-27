@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 Wab3 Contributors
 
-#include <core/keys.hpp>
+#include <keys.hpp>
 #include <secrets.hpp>
+
 #include <span>
 #include <stdexcept>
 

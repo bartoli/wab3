@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Wab3 Contributors
 
 #include <secrets.hpp>
-#include <core/platform.h>
+#include <private/platform.h>
 
 #ifdef W3_PLAT_WIN
 #include <stdexcept>
@@ -44,7 +44,7 @@ namespace W3
                 ret = getrandom(bytes.data(), 32, 0);
             } while (ret == -1 && errno == EINTR);
             if (ret != 32)
-                throw std::runtime_error("Could not generate secure random bytes");
+                throw std::runtime_error("Could not genez brate secure random bytes");
 
 #elif defined(W3_PLAT_WASM)
             if (getentropy(bytes.data(), bytes.size()) != 0)

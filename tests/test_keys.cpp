@@ -6,7 +6,7 @@
 //TODO:
 //- add pubkey calc test vectors from https://gist.github.com/JoelBondurant/0e74be78a2e1642af9ad0947f34f771e
 
-#include <core/keys.hpp>
+#include <keys.hpp>
 
 #include <array>
 
